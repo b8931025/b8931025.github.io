@@ -96,9 +96,11 @@
     <script type="text/javascript">
     $(function () {
         //每秒移動多少px
-        const MARQUEE_SPEED_PX_PER_SEC = 400;
+        const DEFAULT_MARQUEE_SPEED = 400;
         const STORAGE_KEY_TEXT = 'marqueeData';
         const STORAGE_KEY_FONT_SIZE = 'marqueeFontSize';
+        const STORAGE_KEY_SPEED = 'marqueeSpeedPxPerSec';
+        let marqueeSpeedPxPerSec = DEFAULT_MARQUEE_SPEED;
 
         function getMarqueeData(){
             return window.localStorage.getItem(STORAGE_KEY_TEXT) || "Your scrolling text goes here.Your scrolling text goes here.Your scrolling text goes here."
@@ -106,6 +108,10 @@
 
         function getMarqueeFontSize() {
             return parseInt(window.localStorage.getItem(STORAGE_KEY_FONT_SIZE), 10) || 30;
+        }
+
+        function getMarqueeSpeed() {
+            return parseInt(window.localStorage.getItem(STORAGE_KEY_SPEED), 10) || DEFAULT_MARQUEE_SPEED;
         }
 
         //維持定速
@@ -117,7 +123,7 @@
 
             //先量測實際文字寬度，再自動設定 animation-duration = 文字寬度 / 速度。
             const contentWidth = marqueeContent.scrollWidth;
-            const duration = Math.max(contentWidth / MARQUEE_SPEED_PX_PER_SEC, 1);
+            const duration = Math.max(contentWidth / marqueeSpeedPxPerSec, 1);
             marqueeContent.style.animationDuration = `${duration}s`;
         }
         
@@ -133,6 +139,12 @@
             const fontSize = Math.max(10, Math.min(200, parseInt(size, 10) || 30));
             $('.marquee-container').css('font-size', `${fontSize}px`);
             window.localStorage.setItem(STORAGE_KEY_FONT_SIZE, fontSize);
+            applyConstantMarqueeSpeed();
+        }
+
+        function setMarqueeSpeed(speed) {
+            marqueeSpeedPxPerSec = Math.max(50, Math.min(2000, parseInt(speed, 10) || DEFAULT_MARQUEE_SPEED));
+            window.localStorage.setItem(STORAGE_KEY_SPEED, marqueeSpeedPxPerSec);
             applyConstantMarqueeSpeed();
         }
 
@@ -193,6 +205,34 @@
             });
         }
 
+        function showSpeedDialog() {
+            const speed = marqueeSpeedPxPerSec;
+            const htmlMsg = `
+                <input type="number" id="speedInput" class="form-control bg-info" value="${speed}" min="50" max="2000" />
+                <div style="margin-top:8px;color:#666;">輸入 50 ~ 2000（每秒移動像素，數值越大越快）</div>
+            `;
+            BootstrapDialog.show({
+                title: '速度快慢',
+                closable: false,
+                message: $(htmlMsg),
+                buttons: [{
+                    label: '認確',
+                    cssClass: 'btn-danger',
+                    action: (dialogRef) => {
+                        setMarqueeSpeed($('#speedInput').val());
+                        dialogRef.close();
+                    }
+                },
+                {
+                    label: '取消',
+                    cssClass: 'btn-info',
+                    action: (dialogRef) => {
+                        dialogRef.close();
+                    }
+                }]
+            });
+        }
+
         function switchMenu() {
             let $menu = $('#menu');
             if ($menu.css('display') === 'none' || $menu.css('display') === '') {
@@ -202,6 +242,7 @@
             }
         }
 
+        setMarqueeSpeed(getMarqueeSpeed());
         setMarqueeFontSize(getMarqueeFontSize());
         setMarqueeData(data);
 
@@ -219,6 +260,11 @@
             $('#menu').hide();
         });
 
+        $('#btnSpeed').on('click', function () {
+            showSpeedDialog();
+            $('#menu').hide();
+        });
+
         $('#btnMenuClose').on('click', function () {
             $('#menu').hide();
         });
@@ -230,6 +276,7 @@
     <div id="menu">
         <button id="btnTextSetting" class="btn btn-primary">內文設定</button>
         <button id="btnFontSize" class="btn btn-primary">字型大小</button>
+        <button id="btnSpeed" class="btn btn-primary">速度快慢</button>
         <button id="btnMenuClose" class="btn btn-primary">關閉</button>
     </div>
     <div class="marquee-container">
