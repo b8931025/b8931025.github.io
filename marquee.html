@@ -25,6 +25,28 @@
             z-index: 1001;
         }
 
+        #menu {
+            display: none;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            background-color: #f8f8f8;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            z-index: 1000;
+            text-align: center;
+        }
+
+        #menu button {
+            display: block;
+            width: 100%;
+            margin: 5px 0;
+            padding: 10px;
+            font-size: 16px;
+        }
+
         #stickerText {
             width: 100%;
             resize: none;
@@ -75,10 +97,15 @@
     $(function () {
         //每秒移動多少px
         const MARQUEE_SPEED_PX_PER_SEC = 400;
-        const STORAGE_KEY = 'marqueeData';
+        const STORAGE_KEY_TEXT = 'marqueeData';
+        const STORAGE_KEY_FONT_SIZE = 'marqueeFontSize';
 
         function getMarqueeData(){
-            return window.localStorage.getItem(STORAGE_KEY) || "Your scrolling text goes here.Your scrolling text goes here.Your scrolling text goes here."
+            return window.localStorage.getItem(STORAGE_KEY_TEXT) || "Your scrolling text goes here.Your scrolling text goes here.Your scrolling text goes here."
+        }
+
+        function getMarqueeFontSize() {
+            return parseInt(window.localStorage.getItem(STORAGE_KEY_FONT_SIZE), 10) || 30;
         }
 
         //維持定速
@@ -99,7 +126,14 @@
             data = newData;
             $('.marquee-content').text(data).attr('data-text', data);
             applyConstantMarqueeSpeed();
-            window.localStorage.setItem(STORAGE_KEY, data);
+            window.localStorage.setItem(STORAGE_KEY_TEXT, data);
+        }
+
+        function setMarqueeFontSize(size) {
+            const fontSize = Math.max(10, Math.min(200, parseInt(size, 10) || 30));
+            $('.marquee-container').css('font-size', `${fontSize}px`);
+            window.localStorage.setItem(STORAGE_KEY_FONT_SIZE, fontSize);
+            applyConstantMarqueeSpeed();
         }
 
         function showTextArea() {
@@ -131,16 +165,73 @@
             });
         }
 
+        function showFontSizeDialog() {
+            const fontSize = getMarqueeFontSize();
+            const htmlMsg = `
+                <input type="number" id="fontSizeInput" class="form-control bg-info" value="${fontSize}" min="10" max="200" />
+                <div style="margin-top:8px;color:#666;">輸入 10 ~ 200 的字型大小（px）</div>
+            `;
+            BootstrapDialog.show({
+                title: '字型大小',
+                closable: false,
+                message: $(htmlMsg),
+                buttons: [{
+                    label: '認確',
+                    cssClass: 'btn-danger',
+                    action: (dialogRef) => {
+                        setMarqueeFontSize($('#fontSizeInput').val());
+                        dialogRef.close();
+                    }
+                },
+                {
+                    label: '取消',
+                    cssClass: 'btn-info',
+                    action: (dialogRef) => {
+                        dialogRef.close();
+                    }
+                }]
+            });
+        }
+
+        function switchMenu() {
+            let $menu = $('#menu');
+            if ($menu.css('display') === 'none' || $menu.css('display') === '') {
+                $menu.css('display', 'block');
+            } else {
+                $menu.css('display', 'none');
+            }
+        }
+
+        setMarqueeFontSize(getMarqueeFontSize());
         setMarqueeData(data);
 
         $('#menu-toggle').on('click', function () {
+            switchMenu();
+        });
+
+        $('#btnTextSetting').on('click', function () {
             showTextArea();
+            $('#menu').hide();
+        });
+
+        $('#btnFontSize').on('click', function () {
+            showFontSizeDialog();
+            $('#menu').hide();
+        });
+
+        $('#btnMenuClose').on('click', function () {
+            $('#menu').hide();
         });
     })
     </script>
 </head>
 <body>
     <button id="menu-toggle" type="button" class="btn btn-primary">設定</button>
+    <div id="menu">
+        <button id="btnTextSetting" class="btn btn-primary">內文設定</button>
+        <button id="btnFontSize" class="btn btn-primary">字型大小</button>
+        <button id="btnMenuClose" class="btn btn-primary">關閉</button>
+    </div>
     <div class="marquee-container">
         <div class="marquee-content"></div>
     </div>    
