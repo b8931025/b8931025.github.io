@@ -195,9 +195,9 @@
               <div class="headChon">
                 <div class="chonOpposite"></div>
                 <div class="chonSubject">
-                  <img src="data/img/animal_12/chinaCloud.png"/>
+                  <img src="data/img/animal_12/chinaCloud.png" loading="lazy" decoding="async"/>
                   犯太歲
-                  <img src="data/img/animal_12/chinaCloud.png"/>
+                  <img src="data/img/animal_12/chinaCloud.png" loading="lazy" decoding="async"/>
                 </div>
                 <div class="chonBeside"></div>
               </div>
@@ -300,40 +300,103 @@
       // 產生生肖圖片與名稱
       const animalContainer = document.querySelector('.container');
       animalContainer.innerHTML = '';
+      const itemElements = [];
+      const imageStates = [];
       for (let i = 0; i < animalList.length; i++) {
         const animalWord = animalList[i][0].animalWord;
         const imgUrl = `data/img/animal_12/${(i+1).toString().padStart(2,'0')}_${animalWord}.jpg`;
         const div = document.createElement('div');
         div.addEventListener('click', () => changeDetail(i));
         div.className = 'item';
-        div.style.backgroundImage = `url('${imgUrl}')`;
+        div.dataset.imgUrl = imgUrl;
+        imageStates.push({ loaded: false, loading: false });
+        itemElements.push(div);
         //div.textContent = animalWord;
         animalContainer.appendChild(div);
       }
 
-      changeDetail(0)
+      function applyItemStyle(el, idx, isSelected) {
+        const imgUrl = el.dataset.imgUrl;
+        const state = imageStates[idx];
+        if (!imgUrl || !state.loaded) return;
+
+        const radialGradient = 'radial-gradient(circle at center, rgba(255,255,0,0) 0%, rgba(255,255,0,0.15) 50%, rgba(255,255,0,0.35) 65%, rgba(255,255,0,0.75) 90%)';
+        el.style.backgroundImage = isSelected
+          ? `${radialGradient}, url('${imgUrl}')`
+          : `url('${imgUrl}')`;
+      }
+
+      function loadItemImage(idx) {
+        const el = itemElements[idx];
+        const state = imageStates[idx];
+        if (!el || !state || state.loaded || state.loading) return;
+
+        state.loading = true;
+        const img = new Image();
+        img.decoding = 'async';
+        img.loading = 'eager';
+        img.onload = () => {
+          state.loaded = true;
+          state.loading = false;
+          applyItemStyle(el, idx, idx === selectedItemIdx);
+        };
+        img.onerror = () => {
+          state.loading = false;
+        };
+        img.src = el.dataset.imgUrl;
+      }
+
+      function loadImagesInBatches(priorityIndexes, batchSize = 2, delayMs = 120) {
+        const seen = new Set();
+        const queue = [];
+        for (const idx of priorityIndexes) {
+          if (idx >= 0 && idx < itemElements.length && !seen.has(idx)) {
+            seen.add(idx);
+            queue.push(idx);
+          }
+        }
+        for (let i = 0; i < itemElements.length; i++) {
+          if (!seen.has(i)) queue.push(i);
+        }
+
+        function runBatch(start) {
+          const end = Math.min(start + batchSize, queue.length);
+          for (let i = start; i < end; i++) {
+            loadItemImage(queue[i]);
+          }
+          if (end < queue.length) {
+            setTimeout(() => runBatch(end), delayMs);
+          }
+        }
+
+        runBatch(0);
+      }
+
+      let selectedItemIdx = 0;
+      changeDetail(0);
+
+      // 先載入首屏最可能先看到/先點的圖片，再分批補齊其餘圖片
+      loadImagesInBatches([0, 1, 2, 3, 4, 5]);
 
       function changeDetail(animalIdx) 
       {
-        const clickItem = document.querySelector(`.container > .item:nth-child(${animalIdx + 1})`);
+        const clickItem = itemElements[animalIdx];
         if (clickItem) {
-          // 還原所有項目的背景圖片（移除先前的漸層）
-          const items = document.querySelectorAll('.container .item');
-          items.forEach((el, idx) => {
-            const imgUrl = `data/img/animal_12/${(idx + 1).toString().padStart(2, '0')}_${animalList[idx][0].animalWord}.jpg`;
-            el.style.backgroundImage = `url('${imgUrl}')`;
-            el.style.transition = 'background-image 300ms ease, box-shadow 200ms ease';
-            el.style.boxShadow = 'none';
-          });
+          const previousItem = itemElements[selectedItemIdx];
+          if (previousItem && selectedItemIdx !== animalIdx) {
+            applyItemStyle(previousItem, selectedItemIdx, false);
+            previousItem.style.boxShadow = 'none';
+          }
 
-          // 在點選項目上加上由外向圓心變透明的黃色漸層
-          const gradient = clickItem.style.backgroundImage;
-          const radialGradient = 'radial-gradient(circle at center, rgba(255,255,0,0) 0%, rgba(255,255,0,0.15) 50%, rgba(255,255,0,0.35) 65%, rgba(255,255,0,0.75) 90%)';
-          // 把背景先設為漸層，後面會用 gradient (原本的 image) 與現在的漸層組合成 "image, radial-gradient"
-          // 最終會是 image 在前（上方），漸層在後（底下）
-          clickItem.style.backgroundImage = radialGradient;
-          clickItem.style.backgroundImage = `${gradient}, ${clickItem.style.backgroundImage}`;
+          loadItemImage(animalIdx);
+          applyItemStyle(clickItem, animalIdx, true);
+          clickItem.style.transition = 'background-image 300ms ease, box-shadow 200ms ease';
           clickItem.style.boxShadow = '0 0 10px rgba(255,235,59,0.6)';
+          selectedItemIdx = animalIdx;
+
+          // 預先載入下一個可能會點到的項目
+          loadItemImage((animalIdx + 1) % itemElements.length);
+          loadItemImage((animalIdx + itemElements.length - 1) % itemElements.length);
         }
 
         const detailSubject = document.querySelector('.detailSubject');
