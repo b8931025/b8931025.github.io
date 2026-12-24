@@ -187,7 +187,20 @@
   <body>
     <h1 class="subject"></h1>
     <div class="frame">
-      <div class="container"></div>     
+      <div class="container">
+        <div class="item" data-animal="鼠" data-img-url="data/img/animal_12/01_鼠.jpg" onclick="changeDetail(0)"></div>
+        <div class="item" data-animal="牛" data-img-url="data/img/animal_12/02_牛.jpg" onclick="changeDetail(1)"></div>
+        <div class="item" data-animal="虎" data-img-url="data/img/animal_12/03_虎.jpg" onclick="changeDetail(2)"></div>
+        <div class="item" data-animal="兔" data-img-url="data/img/animal_12/04_兔.jpg" onclick="changeDetail(3)"></div>
+        <div class="item" data-animal="龍" data-img-url="data/img/animal_12/05_龍.jpg" onclick="changeDetail(4)"></div>
+        <div class="item" data-animal="蛇" data-img-url="data/img/animal_12/06_蛇.jpg" onclick="changeDetail(5)"></div>
+        <div class="item" data-animal="馬" data-img-url="data/img/animal_12/07_馬.jpg" onclick="changeDetail(6)"></div>
+        <div class="item" data-animal="羊" data-img-url="data/img/animal_12/08_羊.jpg" onclick="changeDetail(7)"></div>
+        <div class="item" data-animal="猴" data-img-url="data/img/animal_12/09_猴.jpg" onclick="changeDetail(8)"></div>
+        <div class="item" data-animal="雞" data-img-url="data/img/animal_12/10_雞.jpg" onclick="changeDetail(9)"></div>
+        <div class="item" data-animal="狗" data-img-url="data/img/animal_12/11_狗.jpg" onclick="changeDetail(10)"></div>
+        <div class="item" data-animal="豬" data-img-url="data/img/animal_12/12_豬.jpg" onclick="changeDetail(11)"></div>
+      </div>     
       <table border="1" >
         <thead>
           <tr>
@@ -251,6 +264,11 @@
       let shengXiaoListTC = '鼠牛虎兔龍蛇馬羊猴雞狗豬'
       //十二生肖(簡體)
       let shengXiaoListSC = '鼠牛虎兔龙蛇马羊猴鸡狗猪'
+      // 靜態生肖項目：綁定圖片與事件
+      const animalContainer = document.querySelector('.container');
+      const itemElements = Array.from(animalContainer.querySelectorAll('.item'));
+      const imageStates = itemElements.map(() => ({ loaded: false, loading: false }));
+
       let thisYearAnimal = Solar.fromYmd(thisYear, 6, 1).getLunar().getYearShengXiao()
       let thisYearIdx = shengXiaoListSC.indexOf(thisYearAnimal);
       thisYearAnimal = shengXiaoListTC[thisYearIdx];
@@ -296,24 +314,6 @@
       chonOpposite.innerHTML = `正沖：${chonOpposite1}、${chonOpposite2}`;
       const chonBeside = document.querySelector('.chonBeside');
       chonBeside.innerHTML = `偏沖：${chonBeside1}、${chonBeside2}`
-
-      // 產生生肖圖片與名稱
-      const animalContainer = document.querySelector('.container');
-      animalContainer.innerHTML = '';
-      const itemElements = [];
-      const imageStates = [];
-      for (let i = 0; i < animalList.length; i++) {
-        const animalWord = animalList[i][0].animalWord;
-        const imgUrl = `data/img/animal_12/${(i+1).toString().padStart(2,'0')}_${animalWord}.jpg`;
-        const div = document.createElement('div');
-        div.addEventListener('click', () => changeDetail(i));
-        div.className = 'item';
-        div.dataset.imgUrl = imgUrl;
-        imageStates.push({ loaded: false, loading: false });
-        itemElements.push(div);
-        //div.textContent = animalWord;
-        animalContainer.appendChild(div);
-      }
 
       function applyItemStyle(el, idx, isSelected) {
         const imgUrl = el.dataset.imgUrl;
