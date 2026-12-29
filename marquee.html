@@ -292,8 +292,21 @@
         function showFontSizeDialog() {
             const fontSize = getMarqueeFontSize();
             const htmlMsg = `
-                <input type="number" id="fontSizeInput" class="form-control bg-info" value="${fontSize}" min="10" max="200" />
-                <div style="margin-top:8px;color:#666;">輸入 10 ~ 200 的字型大小（px）</div>
+                <div style="margin-bottom:8px;color:#666;">目前大小：<span id="fontSizeValue">${fontSize}</span> px</div>
+                <input
+                    type="range"
+                    id="fontSizeInput"
+                    class="form-control"
+                    value="${fontSize}"
+                    min="10"
+                    max="200"
+                    step="1"
+                    oninput="document.getElementById('fontSizeValue').textContent = this.value"
+                />
+                <div style="display:flex;justify-content:space-between;margin-top:8px;color:#666;">
+                    <span>10（最小）</span>
+                    <span>200（最大）</span>
+                </div>
             `;
             BootstrapDialog.show({
                 title: '字型大小',
@@ -320,8 +333,21 @@
         function showSpeedDialog() {
             const speed = marqueeSpeedPxPerSec;
             const htmlMsg = `
-                <input type="number" id="speedInput" class="form-control bg-info" value="${speed}" min="50" max="2000" />
-                <div style="margin-top:8px;color:#666;">輸入 50 ~ 2000（每秒移動像素，數值越大越快）</div>
+                <div style="margin-bottom:8px;color:#666;">目前速度：<span id="speedValue">${speed}</span></div>
+                <input
+                    type="range"
+                    id="speedInput"
+                    class="form-control"
+                    value="${speed}"
+                    min="50"
+                    max="2000"
+                    step="10"
+                    oninput="document.getElementById('speedValue').textContent = this.value"
+                />
+                <div style="display:flex;justify-content:space-between;margin-top:8px;color:#666;">
+                    <span>50（最慢）</span>
+                    <span>2000（最快）</span>
+                </div>
             `;
             BootstrapDialog.show({
                 title: '速度快慢',
