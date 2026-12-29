@@ -16,6 +16,36 @@
             background-color: #f0f0f0;
             font-family: Arial, sans-serif;
         }
+
+        body.theme-dark {
+            background-color: #000;
+            color: #39ff14;
+        }
+
+        body.theme-dark #menu {
+            background-color: #111;
+            color: #39ff14;
+        }
+
+        body.theme-bright {
+            background-color: #fff;
+            color: #000;
+        }
+
+        body.theme-bright #menu {
+            background-color: #f8f8f8;
+            color: #000;
+        }
+
+        body.theme-pink {
+            background-color: #ffd1dc;
+            color: #7a1f4d;
+        }
+
+        body.theme-pink #menu {
+            background-color: #ffe6ef;
+            color: #7a1f4d;
+        }
         
         #menu-toggle {
             position: fixed;
@@ -100,6 +130,7 @@
         const STORAGE_KEY_TEXT = 'marqueeData';
         const STORAGE_KEY_FONT_SIZE = 'marqueeFontSize';
         const STORAGE_KEY_SPEED = 'marqueeSpeedPxPerSec';
+        const STORAGE_KEY_THEME = 'marqueeTheme';
         let marqueeSpeedPxPerSec = DEFAULT_MARQUEE_SPEED;
 
         function getMarqueeData(){
@@ -112,6 +143,10 @@
 
         function getMarqueeSpeed() {
             return parseInt(window.localStorage.getItem(STORAGE_KEY_SPEED), 10) || DEFAULT_MARQUEE_SPEED;
+        }
+
+        function getTheme() {
+            return window.localStorage.getItem(STORAGE_KEY_THEME) || 'dark';
         }
 
         //維持定速
@@ -146,6 +181,15 @@
             marqueeSpeedPxPerSec = Math.max(50, Math.min(2000, parseInt(speed, 10) || DEFAULT_MARQUEE_SPEED));
             window.localStorage.setItem(STORAGE_KEY_SPEED, marqueeSpeedPxPerSec);
             applyConstantMarqueeSpeed();
+        }
+
+        function setTheme(theme) {
+            const allowedThemes = ['dark', 'bright', 'pink'];
+            const selectedTheme = allowedThemes.includes(theme) ? theme : 'dark';
+            const body = document.body;
+            body.classList.remove('theme-dark', 'theme-bright', 'theme-pink');
+            body.classList.add(`theme-${selectedTheme}`);
+            window.localStorage.setItem(STORAGE_KEY_THEME, selectedTheme);
         }
 
         function showTextArea() {
@@ -233,6 +277,38 @@
             });
         }
 
+        function showThemeDialog() {
+            BootstrapDialog.show({
+                title: '色彩主題',
+                closable: false,
+                message: '請選擇頁面色彩風格',
+                buttons: [{
+                    label: '暗黑',
+                    cssClass: 'btn-primary',
+                    action: (dialogRef) => {
+                        setTheme('dark');
+                        dialogRef.close();
+                    }
+                },
+                {
+                    label: '明亮',
+                    cssClass: 'btn-default',
+                    action: (dialogRef) => {
+                        setTheme('bright');
+                        dialogRef.close();
+                    }
+                },
+                {
+                    label: '粉色',
+                    cssClass: 'btn-warning',
+                    action: (dialogRef) => {
+                        setTheme('pink');
+                        dialogRef.close();
+                    }
+                }]
+            });
+        }
+
         function switchMenu() {
             let $menu = $('#menu');
             if ($menu.css('display') === 'none' || $menu.css('display') === '') {
@@ -245,6 +321,7 @@
         setMarqueeSpeed(getMarqueeSpeed());
         setMarqueeFontSize(getMarqueeFontSize());
         setMarqueeData(data);
+        setTheme(getTheme());
 
         $('#menu-toggle').on('click', function () {
             switchMenu();
@@ -265,6 +342,11 @@
             $('#menu').hide();
         });
 
+        $('#btnTheme').on('click', function () {
+            showThemeDialog();
+            $('#menu').hide();
+        });
+
         $('#btnMenuClose').on('click', function () {
             $('#menu').hide();
         });
@@ -277,6 +359,7 @@
         <button id="btnTextSetting" class="btn btn-primary">內文設定</button>
         <button id="btnFontSize" class="btn btn-primary">字型大小</button>
         <button id="btnSpeed" class="btn btn-primary">速度快慢</button>
+        <button id="btnTheme" class="btn btn-primary">色彩主題</button>
         <button id="btnMenuClose" class="btn btn-primary">關閉</button>
     </div>
     <div class="marquee-container">
