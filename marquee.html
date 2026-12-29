@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://font.emtech.cc/css/CNSKai/400" rel="stylesheet" /><!--標楷體-->
+    <link href="https://font.emtech.cc/css/CNSSung/400" rel="stylesheet" /><!--宋體-->
+    <link href="https://font.emtech.cc/css/qiji/400" rel="stylesheet" /><!--印刷體-->
+    <link href="https://font.emtech.cc/css/BpmfIansui/400" rel="stylesheet" /><!--注音體-->
+    <link href="https://font.emtech.cc/css/ChenYuLuoYanMono/100" rel="stylesheet" /><!--手寫體-->
     <script type="text/javascript">
     (function () {
         const externalResources = [
@@ -81,7 +86,7 @@
             align-items: center;
             padding: 20px;
             background-color: #f0f0f0;
-            font-family: Arial, sans-serif;
+            font-family: "CNSKai", Arial, sans-serif;
         }
 
         body.theme-dark {
@@ -161,6 +166,7 @@
             white-space: nowrap;
             min-width: 100%;
             width: max-content;
+            font-family: "CNSKai", Arial, sans-serif;
             animation: marquee linear infinite;
         }
 
@@ -199,6 +205,14 @@
         const STORAGE_KEY_FONT_SIZE = 'marqueeFontSize';
         const STORAGE_KEY_SPEED = 'marqueeSpeedPxPerSec';
         const STORAGE_KEY_THEME = 'marqueeTheme';
+        const STORAGE_KEY_FONT_FAMILY = 'marqueeFontFamily';
+        const FONT_OPTIONS = [
+            { value: 'CNSKai', label: '標楷體' },
+            { value: 'CNSSung', label: '宋體' },
+            { value: 'qiji', label: '印刷體' },
+            { value: 'BpmfIansui', label: '注音體' },
+            { value: 'ChenYuLuoYanMono', label: '手寫體' }
+        ];
         let marqueeSpeedPxPerSec = DEFAULT_MARQUEE_SPEED;
 
         function getMarqueeData(){
@@ -215,6 +229,12 @@
 
         function getTheme() {
             return window.localStorage.getItem(STORAGE_KEY_THEME) || 'dark';
+        }
+
+        function getMarqueeFontFamily() {
+            const fontFamily = window.localStorage.getItem(STORAGE_KEY_FONT_FAMILY) || 'CNSKai';
+            const isValid = FONT_OPTIONS.some((option) => option.value === fontFamily);
+            return isValid ? fontFamily : 'CNSKai';
         }
 
         //維持定速
@@ -248,6 +268,14 @@
         function setMarqueeSpeed(speed) {
             marqueeSpeedPxPerSec = Math.max(50, Math.min(2000, parseInt(speed, 10) || DEFAULT_MARQUEE_SPEED));
             window.localStorage.setItem(STORAGE_KEY_SPEED, marqueeSpeedPxPerSec);
+            applyConstantMarqueeSpeed();
+        }
+
+        function setMarqueeFontFamily(fontFamily) {
+            const isValid = FONT_OPTIONS.some((option) => option.value === fontFamily);
+            const selectedFont = isValid ? fontFamily : 'CNSKai';
+            $('.marquee-content').css('font-family', `"${selectedFont}", Arial, sans-serif`);
+            window.localStorage.setItem(STORAGE_KEY_FONT_FAMILY, selectedFont);
             applyConstantMarqueeSpeed();
         }
 
@@ -371,6 +399,38 @@
             });
         }
 
+        function showFontFamilyDialog() {
+            const currentFont = getMarqueeFontFamily();
+            const optionsHtml = FONT_OPTIONS
+                .map((option) => `<option value="${option.value}" ${option.value === currentFont ? 'selected' : ''}>${option.label}</option>`)
+                .join('');
+            const htmlMsg = `
+                <select id="fontFamilyInput" class="form-control bg-info">
+                    ${optionsHtml}
+                </select>
+            `;
+            BootstrapDialog.show({
+                title: '字型',
+                closable: false,
+                message: $(htmlMsg),
+                buttons: [{
+                    label: '認確',
+                    cssClass: 'btn-danger',
+                    action: (dialogRef) => {
+                        setMarqueeFontFamily($('#fontFamilyInput').val());
+                        dialogRef.close();
+                    }
+                },
+                {
+                    label: '取消',
+                    cssClass: 'btn-info',
+                    action: (dialogRef) => {
+                        dialogRef.close();
+                    }
+                }]
+            });
+        }
+
         function showThemeDialog() {
             BootstrapDialog.show({
                 title: '色彩主題',
@@ -414,6 +474,7 @@
 
         setMarqueeSpeed(getMarqueeSpeed());
         setMarqueeFontSize(getMarqueeFontSize());
+        setMarqueeFontFamily(getMarqueeFontFamily());
         setMarqueeData(data);
         setTheme(getTheme());
 
@@ -433,6 +494,11 @@
 
         $('#btnSpeed').on('click', function () {
             showSpeedDialog();
+            $('#menu').hide();
+        });
+
+        $('#btnFontFamily').on('click', function () {
+            showFontFamilyDialog();
             $('#menu').hide();
         });
 
@@ -456,6 +522,7 @@
     <button id="menu-toggle" type="button" class="btn btn-primary">設定</button>
     <div id="menu">
         <button id="btnTextSetting" class="btn btn-primary">內文設定</button>
+        <button id="btnFontFamily" class="btn btn-primary">字型</button>
         <button id="btnFontSize" class="btn btn-primary">字型大小</button>
         <button id="btnSpeed" class="btn btn-primary">速度快慢</button>
         <button id="btnTheme" class="btn btn-primary">色彩主題</button>
