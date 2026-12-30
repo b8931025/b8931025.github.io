@@ -1,0 +1,52 @@
+﻿<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <meta name="description" content="免費線上骰子-free online dice">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+    <link href="css/dice.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="js/dice.js"></script>
+    <script>
+        /*
+        RWD 排版
+        廣告
+        SEO
+        網站名稱
+        廣告安插
+        計數器
+        逾時重載
+        */
+    </script>
+    <title>免費線上骰子</title>
+</head>
+<body >
+    
+    <div id="paintArea">
+        <canvas id="canvas"></canvas>
+        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td width="35%" align="center" valign="middle" style="font-size:90px">
+                    <img src="data/img/dice/shack.png" />\<img src="data/img/dice/click.png" />
+                </td>
+                <td width="30%">
+                    <div id="divMesg"></div>
+                </td>
+                <td width="35%" align="right" style="font-size:50px;vertical-align:middle;padding-right:40px" >
+                    <table border="0" cellpadding="0" cellspacing="0">
+                        <tr><td>
+                                <img id="addNumbers" src="data/img/dice/add.png" onclick="changeNumbers(1)" />
+                        </td></tr>
+                        <tr><td>
+                                <span id="diceAmont">1</span>
+                        </td></tr>
+                        <tr><td>
+                                <img id="minNumbers" src="data/img/dice/minus.png" onclick="changeNumbers(-1)" />
+                        </td></tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <audio id="audio1" controls preload="auto" style="display:none" src="data:audio/mpeg;base64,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"></audio>
+</body>
+</html>
